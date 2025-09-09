@@ -5,14 +5,14 @@ import morgan from 'morgan'
 import compression from 'compression'
 import rateLimit from 'express-rate-limit'
 import { OAuth2Service } from '@/core/OAuth2Service'
-import { ProviderConfig, MyChartConfig } from '@/types'
+import { ProviderConfig } from '@/types'
 import dotenv from 'dotenv'
 
 // Load environment variables
 dotenv.config()
 
 const app = express()
-const PORT = process.env.PORT || 3001
+const PORT = process.env["PORT"] || 3001
 
 // Initialize OAuth2 service
 const oauth2Service = new OAuth2Service()
@@ -20,7 +20,7 @@ const oauth2Service = new OAuth2Service()
 // Security middleware
 app.use(helmet())
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: process.env["CORS_ORIGIN"] || 'http://localhost:3000',
   credentials: true,
 }))
 
@@ -340,7 +340,7 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`🚀 OAuth2.0 Service running on port ${PORT}`)
   console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`)
-  console.log(`🔗 CORS Origin: ${process.env.CORS_ORIGIN || 'http://localhost:3000'}`)
+  console.log(`🔗 CORS Origin: ${process.env["CORS_ORIGIN"] || 'http://localhost:3000'}`)
 })
 
 export { app, oauth2Service }
