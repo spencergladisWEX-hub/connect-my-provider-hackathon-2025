@@ -1,143 +1,305 @@
-# 🏥 WEX Benefits Portal - Provider Substantiation Demo
+# 🏥 WEX Connect My Provider - Microservices Architecture
 
-A working demo of provider-verified substantiation for FSA consumer portal, featuring zero-touch approval with real-time updates.
+## 🎯 **Project Vision**
+Transform the WEX Benefits Portal into a **microservices architecture** that demonstrates how to build reusable, business-focused microservices within a larger application. The focus is on creating two core microservices that can be applied across WEX's business:
 
-## 🚀 **Quick Start (5 minutes)**
+1. **OAuth2.0 Authentication Service** - MyChart Sandbox integration
+2. **EOB Claims API Service** - Consumer claims fetching from authorized providers
 
-```bash
-./start_demo.sh
-```
-
-This will:
-1. Install Python dependencies
-2. Start the backend API server (port 4000)
-3. Start the frontend web server (port 3000)
-4. Open your browser to http://localhost:3000
-
-## 🎬 **Demo Flow**
-
-1. **Click "Connect My Provider"** - Initiates the provider connection flow
-2. **Authentication Overlay** - Shows "Connecting to Provider..." (2 seconds)
-3. **Success Message** - Confirms connection to Trellis Healthcare
-4. **Transaction Appears** - Shows pending transaction from Downtown Dental Associates
-5. **Auto-Approval** - Transaction automatically updates to "Approved (Verified by Provider)" (3 seconds)
+---
 
 ## 🏗️ **Architecture Overview**
 
-### **Development-to-Production Workflow**
-- **Development**: `frontend/index.html` (5,964 lines) - Single file for rapid iteration
-- **Production**: `frontend/dist/` - Clean, organized, deployment-ready code
-- **Backend**: Python Flask API with FHIR integration
-- **This is NOT a monolithic mess** - it's a professional development environment
+### **Core Microservices**
+- **`@wex/oauth2-service`** - Reusable OAuth2.0 authentication across WEX business units
+- **`@wex/eob-claims-service`** - Reusable EOB claims processing across WEX business units
+- **`@wex/service-orchestrator`** - API gateway and service coordination
 
-### **Key Components**
-- **Frontend**: Modern, responsive UI with real-time updates
-- **Backend**: Flask API with mock FHIR EOB data
-- **Integration**: Provider authentication simulation
-- **Data**: Complete ExplanationOfBenefit structure
+### **Applications**
+- **`wex-benefits-portal`** - Main application (illustration of microservices usage)
+- **`admin-dashboard`** - Admin interface for service management
 
-## 🎯 **Choose Your Path**
+---
 
-### **🚀 Demo Users**
-- Run `./start_demo.sh` and enjoy the demo!
+## 🚀 **Quick Start**
 
-### **👨‍💻 Developers & Contributors**
-- **[📚 Documentation Hub](docs/00-INDEX.md)** - Start here for development
-- **[🏗️ Frontend Architecture](frontend/README.md)** - Development workflow
-- **[🔌 API Reference](docs/02-API_REFERENCE.md)** - Backend endpoints
+### **Prerequisites**
+- Node.js 18+
+- npm 9+
+- Redis (for token/session storage)
+- Docker & Docker Compose (optional)
 
-### **🔍 Code Reviewers**
-- **[🚨 CRITICAL: Code Review Guide](frontend/CODE_REVIEW_GUIDE.md)** - **READ THIS FIRST!**
-- **Review production code in `frontend/dist/` directory, NOT `frontend/index.html`**
+### **Development Setup**
 
-### **🏥 Healthcare Integration**
-- **[📋 FHIR Compliance](docs/03-FHIR_COMPLIANCE.md)** - Healthcare standards
-- **[🔌 API Design](docs/04-API_DESIGN.md)** - Integration architecture
-
-## 🔒 **Security Status**
-
-### **Current: SECURE FOR DEVELOPMENT**
-- ✅ **Localhost only** - No external access possible
-- ✅ **Mock data** - No real PII or sensitive information
-- ✅ **Clean architecture** - Ready for security enhancements
-- ✅ **Development environment** - Appropriate security for demo purposes
-
-## 📁 **Project Structure**
-
-```
-connect-my-provider-hackathon2025/
-├── start_demo.sh                    # Demo startup script
-├── README.md                        # This file
-├── backend/                         # Flask API server
-│   ├── server.py                   # Main API server
-│   ├── fhir_client.py             # FHIR integration
-│   ├── oauth_handler.py           # Authentication handling
-│   └── requirements.txt            # Python dependencies
-├── frontend/                        # Frontend application
-│   ├── index.html                  # 🚨 DEVELOPMENT FILE (5,964 lines)
-│   ├── dist/                       # 🚀 PRODUCTION CODE (organized, clean)
-│   └── README.md                   # Frontend development guide
-└── docs/                           # 📚 Documentation Hub
-    ├── 00-INDEX.md                 # Start here for navigation
-    ├── 01-DEVELOPER_GUIDE.md       # Complete development guide
-    └── [other specialized docs]    # Healthcare, API, testing, etc.
-```
-
-## 🧪 **Testing**
-
+1. **Clone and setup**
 ```bash
-# Test backend endpoints
-curl http://localhost:4000/health
-curl -X POST http://localhost:4000/link-account \
-  -H "Content-Type: application/json" \
-  -d '{"provider":"Trellis Healthcare"}'
+git clone <repository-url>
+cd connect-my-provider-hackathon-2025
 ```
 
-## 🔮 **Future Enhancements**
+2. **Install dependencies**
+```bash
+# Install OAuth2.0 Service
+cd microservices/oauth2-service
+npm install
 
-- **✅ Real Epic FHIR Integration** - OAuth2 authentication, live EOB data **[NOW AVAILABLE!]**
-- **Payment Processing** - Direct-to-provider payments, real-time balances
-- **AI/ML Features** - Appointment predictions, HSA optimization
+# Install EOB Claims Service
+cd ../eob-claims-service
+npm install
 
-## 🔐 **Real OAuth 2.0 Integration**
+# Install Service Orchestrator
+cd ../service-orchestrator
+npm install
+```
 
-**NEW!** The application now supports real OAuth 2.0 authentication with Epic's FHIR API:
+3. **Environment Configuration**
+```bash
+# Copy environment files
+cp env.example .env
 
-- **Real Credentials**: Enter actual Epic sandbox credentials
-- **OAuth 2.0 Flow**: Complete OAuth authorization flow with Epic
-- **FHIR Access**: Authenticated access to real FHIR resources
-- **Production Ready**: Demonstrates enterprise-grade OAuth integration
+# Configure your environment variables
+# - OAuth2.0 provider credentials
+# - EOB API endpoints
+# - Redis connection
+# - Database connections
+```
 
-**Test with Epic Sandbox:**
-- Username: `fhircamila`
-- Password: `epicepic1`
+4. **Start services**
+```bash
+# Start OAuth2.0 Service
+cd microservices/oauth2-service
+npm run dev
 
-See [Real OAuth Documentation](frontend/README-REAL-OAUTH.md) for complete testing instructions.
+# Start EOB Claims Service (new terminal)
+cd microservices/eob-claims-service
+npm run dev
 
-## 📚 **Documentation**
-
-- **[📚 Documentation Hub](docs/00-INDEX.md)** - Start here for everything
-- **[🏗️ Frontend Architecture](frontend/README.md)** - Development workflow
-- **[🔍 Code Review Guide](frontend/CODE_REVIEW_GUIDE.md)** - **For reviewers**
-
-## 🆘 **Need Help?**
-
-1. **Start with [Documentation Hub](docs/00-INDEX.md)**
-2. **Check [Troubleshooting Guide](docs/TROUBLESHOOTING.md)**
-3. **Review [Architecture Overview](docs/ARCHITECTURE.md)**
-
----
-
-## 🎉 **Success!**
-
-You now have a fully functional demo of provider-verified substantiation that showcases:
-- Zero-touch user experience
-- Real-time updates
-- Provider integration concept
-- FHIR EOB data processing
-
-Perfect for hackathon demos and stakeholder presentations!
+# Start Service Orchestrator (new terminal)
+cd microservices/service-orchestrator
+npm run dev
+```
 
 ---
 
-**Remember**: This is a sophisticated development environment with clear separation between development and production code! 🚀
+## 📋 **Microservices Details**
+
+### **OAuth2.0 Authentication Service** (`@wex/oauth2-service`)
+**Port:** 3001  
+**Purpose:** Reusable OAuth2.0 authentication across WEX business units
+
+**Features:**
+- MyChart Sandbox integration
+- Epic FHIR integration
+- Generic OAuth2.0 provider support
+- Token management and validation
+- Session management
+- Provider-agnostic interface
+
+**API Endpoints:**
+- `POST /api/providers` - Register OAuth2.0 provider
+- `GET /api/providers` - List providers
+- `POST /api/auth/:providerId/initiate` - Start OAuth flow
+- `POST /api/auth/:providerId/callback` - Handle OAuth callback
+- `POST /api/auth/:providerId/refresh` - Refresh tokens
+- `POST /api/tokens/validate` - Validate tokens
+
+### **EOB Claims API Service** (`@wex/eob-claims-service`)
+**Port:** 3002  
+**Purpose:** Reusable EOB claims processing across WEX business units
+
+**Features:**
+- MyChart EOB integration
+- Epic FHIR EOB integration
+- Generic EOB provider support
+- Claims normalization and enrichment
+- Claims validation and storage
+- Analytics and reporting
+
+**API Endpoints:**
+- `POST /api/providers` - Register EOB provider
+- `POST /api/claims/:providerId/fetch` - Fetch claims
+- `GET /api/claims/:providerId/:claimId` - Get specific claim
+- `POST /api/claims/:providerId/search` - Search claims
+- `POST /api/claims/normalize` - Normalize claims
+- `POST /api/claims/enrich` - Enrich claims
+- `GET /api/analytics/:userId` - Get claims analytics
+
+### **Service Orchestrator** (`@wex/service-orchestrator`)
+**Port:** 3000  
+**Purpose:** API gateway and service coordination
+
+**Features:**
+- Service discovery and routing
+- Request/response orchestration
+- Event-driven communication
+- Business logic coordination
+- API gateway functionality
+
+---
+
+## 🔧 **Development Commands**
+
+### **OAuth2.0 Service**
+```bash
+cd microservices/oauth2-service
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run test         # Run tests
+npm run lint         # Run linter
+npm run type-check   # TypeScript type checking
+```
+
+### **EOB Claims Service**
+```bash
+cd microservices/eob-claims-service
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run test         # Run tests
+npm run lint         # Run linter
+npm run type-check   # TypeScript type checking
+```
+
+### **Service Orchestrator**
+```bash
+cd microservices/service-orchestrator
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run test         # Run tests
+npm run lint         # Run linter
+npm run type-check   # TypeScript type checking
+```
+
+---
+
+## 🎯 **Business Value**
+
+### **For WEX Business Units**
+1. **Reusable OAuth2.0 Service** - Standardized authentication across all WEX applications
+2. **Reusable EOB Claims Service** - Standardized claims processing across all WEX applications
+3. **Reduced Development Time** - Plug-and-play microservices
+4. **Consistent Integration** - Standardized APIs and interfaces
+
+### **For Development Teams**
+1. **Clean Architecture** - No legacy code, only modern infrastructure
+2. **Microservices Benefits** - Independent development and deployment
+3. **Clear Separation** - Well-defined responsibilities
+4. **Easy Maintenance** - Modular, testable components
+
+---
+
+## 📊 **Project Structure**
+
+```
+connect-my-provider-hackathon-2025/
+├── microservices/
+│   ├── oauth2-service/              # OAuth2.0 Authentication Microservice
+│   │   ├── src/
+│   │   │   ├── providers/           # Provider-specific implementations
+│   │   │   │   ├── mychart/         # MyChart Sandbox integration
+│   │   │   │   ├── epic/            # Epic integration
+│   │   │   │   └── generic/         # Generic OAuth2.0 provider
+│   │   │   ├── core/                # Core OAuth2.0 logic
+│   │   │   ├── token-manager/       # Token storage & management
+│   │   │   ├── validation/          # Token validation
+│   │   │   └── types/               # TypeScript definitions
+│   │   ├── tests/
+│   │   ├── package.json
+│   │   ├── Dockerfile
+│   │   └── README.md
+│   │
+│   ├── eob-claims-service/          # EOB Claims API Microservice
+│   │   ├── src/
+│   │   │   ├── providers/           # Provider-specific EOB fetching
+│   │   │   │   ├── mychart/         # MyChart EOB integration
+│   │   │   │   ├── epic/            # Epic EOB integration
+│   │   │   │   └── generic/         # Generic EOB provider
+│   │   │   ├── processors/          # Claims processing & normalization
+│   │   │   ├── storage/             # Claims storage & retrieval
+│   │   │   ├── validation/          # Claims validation
+│   │   │   └── types/               # TypeScript definitions
+│   │   ├── tests/
+│   │   ├── package.json
+│   │   ├── Dockerfile
+│   │   └── README.md
+│   │
+│   └── service-orchestrator/        # Service orchestration layer
+│       ├── src/
+│       │   ├── orchestrators/       # Business logic orchestration
+│       │   ├── event-handlers/      # Event-driven communication
+│       │   ├── api-gateway/         # Service discovery & routing
+│       │   └── types/
+│       ├── tests/
+│       ├── package.json
+│       ├── Dockerfile
+│       └── README.md
+│
+├── applications/
+│   ├── wex-benefits-portal/         # Main application (illustration)
+│   └── admin-dashboard/             # Admin interface
+│
+├── shared/
+│   ├── types/                       # Shared TypeScript types
+│   ├── utils/                       # Shared utilities
+│   ├── constants/                   # Shared constants
+│   └── schemas/                     # Shared validation schemas
+│
+├── infrastructure/
+│   ├── docker-compose.yml           # Local development
+│   ├── kubernetes/                  # Production deployment
+│   ├── terraform/                   # Infrastructure as Code
+│   └── monitoring/                  # Observability setup
+│
+└── docs/
+    ├── microservices/               # Microservices documentation
+    ├── integration/                 # Integration guides
+    ├── deployment/                  # Deployment guides
+    └── business/                    # Business use cases
+```
+
+---
+
+## 🚀 **Next Steps**
+
+### **Phase 1: Foundation** ✅
+- [x] Clean up legacy code
+- [x] Create microservices structure
+- [x] Implement OAuth2.0 service core
+- [x] Implement EOB Claims service core
+
+### **Phase 2: OAuth2.0 Service** 🔄
+- [ ] Complete OAuth2.0 service implementation
+- [ ] Add MyChart Sandbox integration
+- [ ] Create comprehensive tests
+- [ ] Add Epic FHIR integration
+
+### **Phase 3: EOB Claims Service** 🔄
+- [ ] Complete EOB claims service implementation
+- [ ] Add MyChart EOB integration
+- [ ] Create claims processing logic
+- [ ] Add Epic EOB integration
+
+### **Phase 4: Integration** 📋
+- [ ] Create service orchestration layer
+- [ ] Integrate with main application
+- [ ] Add monitoring and observability
+- [ ] Implement end-to-end testing
+
+---
+
+## 📝 **License**
+
+MIT License - see LICENSE file for details
+
+---
+
+## 🤝 **Contributing**
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+---
+
+**Built with ❤️ by the WEX Development Team**
